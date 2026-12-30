@@ -1,5 +1,15 @@
 # 音乐记谱程序
 
+## Windows 播放准备
+
+`uv` 会安装 Python 绑定 `pyfluidsynth`。播放还需要 FluidSynth 原生运行库和钢琴音色库，两者均不随 Git 仓库分发。
+
+1. 把 `Stein Grand Piano.SF2` 放在 `main.py` 旁边。如果系统已经能通过 `PATH` 加载 FluidSynth，可直接运行。
+2. 从 [FluidSynth 官方发布页](https://github.com/FluidSynth/fluidsynth/releases/tag/v2.6.4) 下载与 Python 架构匹配的压缩包。Windows x64 版 Python 可用 `fluidsynth-v2.6.4-win10-x64-cpp11.zip`。
+3. 在项目根目录创建 `.fluidsynth`，把解压后的整个 `bin` 文件夹放进去。确认 `.fluidsynth/bin/libfluidsynth-3.dll` 和同目录下的其他 DLL 都在。
+
+## 运行
+
 在项目目录运行，参数为 `musics` 目录中的乐谱名称，不带 `.json`：
 
 ```powershell

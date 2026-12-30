@@ -50,7 +50,10 @@ def main(argv=None):
                title=args.title if args.title is not None else args.name)
     print(f"简谱已生成：{output}")
     print(f"A4 打印预览：{output.with_suffix('.html')}")
-    play_melody(melody=sections, key='C')
+    try:
+        play_melody(melody=sections, key='C')
+    except RuntimeError as error:
+        parser.exit(1, f"播放失败：{error}\n")
 
 
 if __name__ == "__main__":

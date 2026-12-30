@@ -1,9 +1,13 @@
 """音符转 MIDI、时长计算和多声部播放。"""
 import math
 from numbers import Real
+import os
+from pathlib import Path
 import time
-import fluidsynth
+
 from note_notation import normalize_notes, normalize_sections, parse_note
+
+PROJECT_DIR = Path(__file__).resolve().parent
 
 # C 大调第四八度：音名、简谱数字、MIDI 编号。
 NOTE_TABLE = [
@@ -79,9 +83,32 @@ def get_note(names, key="C", bpm=120, beats=1, octave=4):
         raise ValueError("播放时长超出有效范围，请调整 BPM 或拍数。")
     return midi_values, seconds
 
+
+def _load_fluidsynth():
+    """仅播放时加载 FluidSynth，优先使用项目内的 Windows 运行库。"""
+    bin_dir = PROJECT_DIR / ".fluidsynth" / "bin"
+    use_local = os.name == "nt" and bin_dir.is_dir()
+    if use_local:
+        # pyFluidSynth 用 ctypes.util.find_library 搜索 PATH。
+        original_path = os.environ.get("PATH", "")
+        os.environ["PATH"] = f"{bin_dir}{os.pathsep}{original_path}"
+    try:
+        import fluidsynth
+    except (ImportError, OSError) as error:
+        raise RuntimeError(
+            "无法加载 FluidSynth，请按 README.md 安装与 Python 位数匹配的运行库。"
+            f"（{error}）"
+        ) from error
+    finally:
+        if use_local:
+            os.environ["PATH"] = original_path
+    return fluidsynth
+
+
 def play_melody(melody, key = 'C', bpm = 60):
     """同时播放具名声部列表，例如 [{'旋律': [...]}, {'伴奏': [...]}]。"""
     sections = normalize_sections(melody)
+    fluidsynth = _load_fluidsynth()
     fs = fluidsynth.Synth(samplerate=48000)
     try:
         # 只启动默认音频输出；直接调用 noteon 不需要外部 MIDI 输入设备。
@@ -91,7 +118,10 @@ def play_melody(melody, key = 'C', bpm = 60):
         fs.audio_driver = fluidsynth.new_fluid_audio_driver(fs.settings, fs.synth)
         if not fs.audio_driver:
             raise RuntimeError("无法启动默认音频输出，请检查 Windows 声音设置中的输出设备。")
-        sfid = fs.sfload("Stein Grand Piano.sf2")
+        soundfont = PROJECT_DIR / "Stein Grand Piano.SF2"
+        sfid = fs.sfload(str(soundfont))
+        if sfid < 0:
+            raise RuntimeError(f"无法加载钢琴音色库：{soundfont}")
         # 每个声部使用独立通道，跳过通用 MIDI 的打击乐通道 9。
         channels = [channel for channel in range(16) if channel != 9]
         if len(sections) > len(channels):
