@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 793.701 1122.52">
+<g class="page" data-page="1" transform="translate(0 0)"><rect width="793.701" height="1122.52" fill="white"/>
+<g fill="#202733" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text class="score-title" x="396.85" y="80.693" font-size="24" text-anchor="middle" fill="#202733">上课铃</text>
+<text class="score-info" x="56.693" y="110.693" font-size="13" text-anchor="start" fill="#202733">1 = C    4/4    每分钟 60 拍</text>
+<g class="system" data-start="0" data-end="12" transform="translate(56.693 130.693) scale(1)">
+<text class="measure-number" x="57" y="13" font-size="10" text-anchor="start" fill="#68717d">1</text>
+<text class="measure-number" x="266.438" y="13" font-size="10" text-anchor="start" fill="#68717d">2</text>
+<text class="measure-number" x="475.877" y="13" font-size="10" text-anchor="start" fill="#68717d">3</text>
+<g class="voice" data-index="0">
+<text class="voice-label" x="0" y="80" font-size="13" text-anchor="start" fill="#202733">旋律</text>
+<line class="barline" x1="52" y1="42" x2="52" y2="96" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="261.438" y1="42" x2="261.438" y2="96" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="470.877" y1="42" x2="470.877" y2="96" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="680.315" y1="42" x2="680.315" y2="96" stroke="#68717d" stroke-width="1.2"/>
+<g class="event" data-start="0" data-duration="4">
+<text class="note" x="87.398" y="80" font-size="22" text-anchor="middle" fill="#202733">0</text>
+<text class="note" x="133.12" y="80" font-size="22" text-anchor="middle" fill="#202733">0</text>
+<text class="note" x="178.843" y="80" font-size="22" text-anchor="middle" fill="#202733">0</text>
+<text class="note" x="224.565" y="80" font-size="22" text-anchor="middle" fill="#202733">0</text>
+</g>
+<g class="event" data-start="4" data-duration="1">
+<text class="note" x="296.836" y="80" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<circle class="octave-dot" cx="296.836" cy="53" r="1.8"/>
+</g>
+<g class="event" data-start="5" data-duration="1">
+<text class="note" x="342.559" y="80" font-size="22" text-anchor="middle" fill="#202733">1</text>
+<circle class="octave-dot" cx="342.559" cy="53" r="1.8"/>
+</g>
+<g class="event" data-start="6" data-duration="1">
+<text class="note" x="388.281" y="80" font-size="22" text-anchor="middle" fill="#202733">2</text>
+<circle class="octave-dot" cx="388.281" cy="53" r="1.8"/>
+</g>
+<g class="event" data-start="7" data-duration="1">
+<text class="note" x="434.004" y="80" font-size="22" text-anchor="middle" fill="#202733">5</text>
+</g>
+<g class="event" data-start="8" data-duration="1">
+<path class="tie" d="M 434.004 45 Q 470.139 30 506.275 45" fill="none" stroke="#202733" stroke-width="1.2"/>
+<text class="note" x="506.275" y="80" font-size="22" text-anchor="middle" fill="#202733">5</text>
+</g>
+<g class="event" data-start="9" data-duration="1">
+<text class="note" x="551.997" y="80" font-size="22" text-anchor="middle" fill="#202733">5</text>
+</g>
+<g class="event" data-start="10" data-duration="1">
+<text class="note" x="597.72" y="80" font-size="22" text-anchor="middle" fill="#202733">1</text>
+<circle class="octave-dot" cx="597.72" cy="53" r="1.8"/>
+</g>
+<g class="event" data-start="11" data-duration="1">
+<text class="note" x="643.442" y="80" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<circle class="octave-dot" cx="643.442" cy="53" r="1.8"/>
+</g>
+</g>
+<g class="voice" data-index="1">
+<text class="voice-label" x="0" y="163" font-size="13" text-anchor="start" fill="#202733">伴奏</text>
+<line class="barline" x1="52" y1="132" x2="52" y2="228" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="261.438" y1="132" x2="261.438" y2="228" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="470.877" y1="132" x2="470.877" y2="228" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="680.315" y1="132" x2="680.315" y2="228" stroke="#68717d" stroke-width="1.2"/>
+<g class="event" data-start="0" data-duration="4">
+<text class="note" x="87.398" y="163" font-size="22" text-anchor="middle" fill="#202733">0</text>
+<text class="note" x="133.12" y="163" font-size="22" text-anchor="middle" fill="#202733">0</text>
+<text class="note" x="178.843" y="163" font-size="22" text-anchor="middle" fill="#202733">0</text>
+<text class="note" x="224.565" y="163" font-size="22" text-anchor="middle" fill="#202733">0</text>
+</g>
+<g class="event" data-start="4" data-duration="1">
+<text class="note" x="296.836" y="163" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<text class="note" x="296.836" y="205" font-size="22" text-anchor="middle" fill="#202733">3</text>
+</g>
+<g class="event" data-start="5" data-duration="1">
+<text class="note" x="342.559" y="163" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<text class="note" x="342.559" y="205" font-size="22" text-anchor="middle" fill="#202733">1</text>
+</g>
+<g class="event" data-start="6" data-duration="1">
+<text class="note" x="388.281" y="163" font-size="22" text-anchor="middle" fill="#202733">6</text>
+<text class="note" x="388.281" y="205" font-size="22" text-anchor="middle" fill="#202733">4</text>
+</g>
+<g class="event" data-start="7" data-duration="1">
+<text class="note" x="434.004" y="163" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<text class="note" x="434.004" y="205" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<circle class="octave-dot" cx="434.004" cy="218" r="1.8"/>
+</g>
+<g class="event" data-start="8" data-duration="1">
+<path class="tie" d="M 434.004 135 Q 470.139 120 506.275 135" fill="none" stroke="#202733" stroke-width="1.2"/>
+<text class="note" x="506.275" y="163" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<text class="note" x="506.275" y="205" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<circle class="octave-dot" cx="506.275" cy="218" r="1.8"/>
+</g>
+<g class="event" data-start="9" data-duration="1">
+<text class="note" x="551.997" y="163" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<text class="note" x="551.997" y="205" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<circle class="octave-dot" cx="551.997" cy="218" r="1.8"/>
+</g>
+<g class="event" data-start="10" data-duration="1">
+<text class="note" x="597.72" y="163" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<text class="note" x="597.72" y="205" font-size="22" text-anchor="middle" fill="#202733">1</text>
+</g>
+<g class="event" data-start="11" data-duration="1">
+<text class="note" x="643.442" y="163" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<text class="note" x="643.442" y="205" font-size="22" text-anchor="middle" fill="#202733">3</text>
+</g>
+</g>
+<line class="system-line" x1="52" y1="42" x2="52" y2="228" stroke="#202733" stroke-width="1.2"/>
+</g>
+<g class="system" data-start="12" data-end="20" transform="translate(56.693 398.693) scale(1)">
+<text class="measure-number" x="57" y="13" font-size="10" text-anchor="start" fill="#68717d">4</text>
+<text class="measure-number" x="220.3" y="13" font-size="10" text-anchor="start" fill="#68717d">5</text>
+<g class="voice" data-index="0">
+<text class="voice-label" x="0" y="80" font-size="13" text-anchor="start" fill="#202733">旋律</text>
+<line class="barline" x1="52" y1="42" x2="52" y2="96" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="215.3" y1="42" x2="215.3" y2="96" stroke="#68717d" stroke-width="1.2"/>
+<line class="final-barline thin" x1="371.6" y1="42" x2="371.6" y2="96" stroke="#202733" stroke-width="1.2"/>
+<line class="final-barline thick" x1="376.6" y1="42" x2="376.6" y2="96" stroke="#202733" stroke-width="3.6"/>
+<g class="event" data-start="12" data-duration="2">
+<text class="note" x="79.6" y="80" font-size="22" text-anchor="middle" fill="#202733">1</text>
+<circle class="octave-dot" cx="79.6" cy="53" r="1.8"/>
+<line class="duration-line" x1="108.25" y1="72" x2="122.25" y2="72" stroke="#202733" stroke-width="1.2"/>
+</g>
+<g class="event" data-start="14" data-duration="2">
+<text class="note" x="150.9" y="80" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<line class="duration-line" x1="179.55" y1="72" x2="193.55" y2="72" stroke="#202733" stroke-width="1.2"/>
+</g>
+<g class="event" data-start="16" data-duration="2">
+<text class="note" x="242.9" y="80" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<line class="duration-line" x1="271.55" y1="72" x2="285.55" y2="72" stroke="#202733" stroke-width="1.2"/>
+</g>
+<g class="event" data-start="18" data-duration="2">
+<text class="note" x="314.2" y="80" font-size="22" text-anchor="middle" fill="#202733">5</text>
+<line class="duration-line" x1="342.85" y1="72" x2="356.85" y2="72" stroke="#202733" stroke-width="1.2"/>
+</g>
+</g>
+<g class="voice" data-index="1">
+<text class="voice-label" x="0" y="163" font-size="13" text-anchor="start" fill="#202733">伴奏</text>
+<line class="barline" x1="52" y1="132" x2="52" y2="221" stroke="#68717d" stroke-width="1.2"/>
+<line class="barline" x1="215.3" y1="132" x2="215.3" y2="221" stroke="#68717d" stroke-width="1.2"/>
+<line class="final-barline thin" x1="371.6" y1="132" x2="371.6" y2="221" stroke="#202733" stroke-width="1.2"/>
+<line class="final-barline thick" x1="376.6" y1="132" x2="376.6" y2="221" stroke="#202733" stroke-width="3.6"/>
+<g class="event" data-start="12" data-duration="2">
+<text class="note" x="79.6" y="163" font-size="22" text-anchor="middle" fill="#202733">3</text>
+<line class="duration-line" x1="108.25" y1="155" x2="122.25" y2="155" stroke="#202733" stroke-width="1.2"/>
+<text class="note" x="79.6" y="205" font-size="22" text-anchor="middle" fill="#202733">1</text>
+<line class="duration-line" x1="108.25" y1="197" x2="122.25" y2="197" stroke="#202733" stroke-width="1.2"/>
+</g>
+<g class="event" data-start="14" data-duration="2">
+<text class="note" x="150.9" y="163" font-size="22" text-anchor="middle" fill="#202733">1</text>
+<line class="duration-line" x1="179.55" y1="155" x2="193.55" y2="155" stroke="#202733" stroke-width="1.2"/>
+</g>
+<g class="event" data-start="16" data-duration="2">
+<text class="note" x="242.9" y="163" font-size="22" text-anchor="middle" fill="#202733">1</text>
+<line class="duration-line" x1="271.55" y1="155" x2="285.55" y2="155" stroke="#202733" stroke-width="1.2"/>
+</g>
+<g class="event" data-start="18" data-duration="2">
+<text class="note" x="314.2" y="163" font-size="22" text-anchor="middle" fill="#202733">1</text>
+<line class="duration-line" x1="342.85" y1="155" x2="356.85" y2="155" stroke="#202733" stroke-width="1.2"/>
+</g>
+</g>
+<line class="system-line" x1="52" y1="42" x2="52" y2="221" stroke="#202733" stroke-width="1.2"/>
+</g>
+<text class="page-number" x="396.85" y="1094.173" font-size="11" text-anchor="middle" fill="#68717d">第 1 页 / 共 1 页</text>
+</g></g>
+</svg>

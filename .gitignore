@@ -1,0 +1,4 @@
+# Python 缓存与本地虚拟环境。
+__pycache__/
+*.py[cod]
+.venv/
