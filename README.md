@@ -12,7 +12,7 @@ uv run main.py classroom
 可使用 `--title` 单独指定简谱标题，文件名保持不变；省略时以文件名为标题：
 
 ```powershell
-uv run main.py classroom --title "教室里的旋律"
+uv run main.py classroom --title "上课铃"
 ```
 
 查看命令行帮助：
