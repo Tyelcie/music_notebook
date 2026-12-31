@@ -1,6 +1,7 @@
 """播放和绘谱共用的数字简谱解析。"""
 
 import re
+from fractions import Fraction
 
 
 def normalize_sections(sections):
@@ -46,3 +47,28 @@ def normalize_notes(names):
             raise ValueError("休止符 0 必须单独使用，不能与其他音符组成和弦。")
         return []
     return list(names)
+
+
+def normalize_grace(item):
+    """读取前倚音及其播放占时；占时包含在主音的总拍数内。"""
+    grace = item.get("grace", [])
+    if not isinstance(grace, list) or any(not isinstance(note, str) for note in grace):
+        raise ValueError("grace 必须是按演奏顺序排列的音符字符串列表。")
+    for note in grace:
+        if parse_note(note)[0] == 0:
+            raise ValueError("前倚音不能使用休止符 0。")
+    if not grace:
+        if "grace_beats" in item:
+            raise ValueError("grace_beats 必须与非空的 grace 列表一起使用。")
+        return (), Fraction(0)
+    if not normalize_notes(item["note"]):
+        raise ValueError("前倚音必须依附有音高的主音，不能依附休止符。")
+    try:
+        duration = Fraction(str(item["beats"]))
+        occupied = (Fraction(str(item["grace_beats"])) if "grace_beats" in item
+                    else min(Fraction(len(grace), 8), duration / 2))
+    except (ValueError, TypeError, ZeroDivisionError, KeyError) as error:
+        raise ValueError("倚音及主音的拍数必须是有效数值。") from error
+    if not 0 < occupied < duration:
+        raise ValueError("grace_beats 必须大于零且小于主音的 beats，给主音留出演奏时间。")
+    return tuple(grace), occupied

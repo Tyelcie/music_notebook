@@ -5,7 +5,7 @@ from fractions import Fraction
 from math import sqrt
 import unicodedata
 
-from note_notation import normalize_notes, normalize_sections, parse_note
+from note_notation import normalize_grace, normalize_notes, normalize_sections, parse_note
 
 
 PX_PER_MM = 96 / 25.4
@@ -13,6 +13,9 @@ PAGE_WIDTH = 210 * PX_PER_MM
 PAGE_HEIGHT = 297 * PX_PER_MM
 MARGIN = 15 * PX_PER_MM
 NOTE_SIZE = 22
+LYRIC_SIZE = 16
+LYRIC_LINE_HEIGHT = 24
+GRACE_SIZE = 14
 BAR_BEATS = Fraction(4)
 DOTTED_BASES = {
     Fraction(3, 2): Fraction(1),
@@ -33,6 +36,8 @@ class Segment:
     chord: tuple
     tie_from: bool = False
     tie_to: bool = False
+    lyrics: tuple = ()
+    grace: tuple = ()
 
     @property
     def end(self):
@@ -62,6 +67,7 @@ class VoiceLayout:
     baselines: list
     bottom: float
     tie_y: float
+    lyric_baselines: list
 
 
 @dataclass
@@ -126,7 +132,35 @@ def underline_count(duration):
     return {Fraction(1, 2): 1, Fraction(1, 4): 2, Fraction(1, 8): 3}.get(base, 0)
 
 
-def split_event(start, duration, chord):
+def shared_underline_count(previous, current):
+    """按四分音符一拍连接减时线；遇到休止或拍边界时断开。"""
+    if previous is None or not previous.chord or not current.chord:
+        return 0
+    if previous.end != current.start:
+        return 0
+    beat_start = previous.start // 1
+    if current.start // 1 != beat_start or current.end > beat_start + 1:
+        return 0
+    return min(underline_count(previous.duration), underline_count(current.duration))
+
+
+def grace_geometry(segment):
+    """计算倚音相对主音的位置及占位，给升降号、八度点和弧线留白。"""
+    offsets, right = [], -30 - (17 if any(n[1] for n in segment.chord) else 0)
+    for _, accidental, _ in reversed(segment.grace):
+        offsets.append(right)
+        right -= 20 + (12 if accidental else 0)
+    offsets.reverse()
+    lower = max((max(0, -n[2]) for n in segment.grace), default=0)
+    upper = max((max(0, n[2]) for n in segment.grace), default=0)
+    main_upper = max((max(0, n[2]) for n in segment.chord), default=0)
+    baseline = -36 - 5 * lower - 6 * main_upper
+    top = baseline - max(GRACE_SIZE, 18 + 5 * (upper - 1) if upper else 0)
+    left = offsets[0] - 7 - (12 if segment.grace[0][1] else 0)
+    return offsets, baseline, left, top
+
+
+def split_event(start, duration, chord, lyrics=(), grace=()):
     """保持准确拍数，只在小节边界或必要的时值拆分处连接延音线。"""
     segments = []
     remaining = duration
@@ -134,7 +168,8 @@ def split_event(start, duration, chord):
         available = min(remaining, BAR_BEATS - start % BAR_BEATS)
         length = next(value for value in LENGTHS if value <= available)
         segments.append(Segment(start, length, chord,
-                                bool(chord and segments), bool(chord and remaining > length)))
+                                bool(chord and segments), bool(chord and remaining > length),
+                                lyrics if not segments else (), grace if not segments else ()))
         start += length
         remaining -= length
     return segments
@@ -153,7 +188,12 @@ def _read_voices(sections):
                 raise ValueError("绘谱时值必须是 0.125 拍的正整数倍，例如 1.5、0.75 或 0.375 拍。")
             chord = tuple(sorted((parse_note(n) for n in normalize_notes(item["note"])),
                                  key=lambda n: (n[2], n[0]), reverse=True))
-            segments.extend(split_event(position, duration, chord))
+            lyrics = item.get("lyric", [])
+            if not isinstance(lyrics, list) or any(not isinstance(text, str) for text in lyrics):
+                raise ValueError(f"声部“{name}”的 lyric 必须是按段落顺序排列的字符串列表，空缺歌词请用空字符串。")
+            grace, _ = normalize_grace(item)
+            segments.extend(split_event(position, duration, chord, tuple(lyrics),
+                                        tuple(parse_note(note) for note in grace)))
             position += duration
         voices.append(segments)
         total = max(total, position)
@@ -175,6 +215,10 @@ def _measure(index, voices, total):
         for segment in voice:
             left = 25 if any(n[1] for n in segment.chord) else 8
             right = 22 if segment.duration in DOTTED_BASES else 8
+            lyric_half_width = max((text_width(text, LYRIC_SIZE) / 2 for text in segment.lyrics), default=0)
+            left, right = max(left, lyric_half_width), max(right, lyric_half_width)
+            if segment.grace:
+                left = max(left, -grace_geometry(segment)[2])
             old = bounds.get(segment.start, (0, 0))
             bounds[segment.start] = (max(left, old[0]), max(right, old[1]))
             for beat in range(1, int(segment.duration)):
@@ -203,6 +247,8 @@ def _voice_layouts(measures, names, label_width):
         rows = max((max(1, len(s.chord)) for s in segments), default=1)
         above, below = [22] * rows, [8] * rows
         for segment in segments:
+            if segment.grace:
+                above[0] = max(above[0], -grace_geometry(segment)[3] + 6)
             for row, (_, _, octave) in enumerate(segment.chord or ((0, "", 0),)):
                 lines = underline_count(segment.duration)
                 if octave > 0:
@@ -217,8 +263,11 @@ def _voice_layouts(measures, names, label_width):
             cursor = baseline + lower + 12
         name_lines = wrap_text(name, 13, label_width - 18)
         bottom = max(cursor, baselines[0] + (len(name_lines) - 1) * 17 + 10)
-        layouts.append(VoiceLayout(name_lines, top, baselines, bottom, top + 17))
-        top = bottom + 18
+        # 空字符串仍占对应段落的位置，避免后面的歌词向上错位。
+        lyric_rows = max((len(s.lyrics) for s in segments), default=0)
+        lyric_baselines = [bottom + LYRIC_SIZE + row * LYRIC_LINE_HEIGHT for row in range(lyric_rows)]
+        layouts.append(VoiceLayout(name_lines, top, baselines, bottom, top + 17, lyric_baselines))
+        top = (lyric_baselines[-1] + 6 if lyric_baselines else bottom) + 18
     return layouts, top - 8
 
 

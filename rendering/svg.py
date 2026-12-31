@@ -3,8 +3,8 @@
 from html import escape
 from pathlib import Path
 
-from .layout import (DOTTED_BASES, MARGIN, NOTE_SIZE, PAGE_HEIGHT, PAGE_WIDTH,
-                     layout_score, underline_count)
+from .layout import (DOTTED_BASES, GRACE_SIZE, LYRIC_SIZE, MARGIN, NOTE_SIZE, PAGE_HEIGHT, PAGE_WIDTH,
+                     grace_geometry, layout_score, shared_underline_count, underline_count)
 
 
 def _number(value):
@@ -32,6 +32,42 @@ class Svg:
         self.parts.append(f'<path class="{kind}" d="M {_number(x1)} {_number(y)} '
                           f'Q {_number((x1 + x2) / 2)} {_number(y - 15)} {_number(x2)} {_number(y)}" '
                           'fill="none" stroke="#202733" stroke-width="1.2"/>')
+
+
+def _draw_grace(svg, segment, x, y):
+    """把前倚音画在主音左上方，小音符共用减时线并用弧线引向主音。"""
+    offsets, baseline, _, _ = grace_geometry(segment)
+    grace_y = y + baseline
+    levels = 2 if len(segment.grace) > 1 else 1
+    svg.parts.append('<g class="grace">')
+    for offset, (number, accidental, octave) in zip(offsets, segment.grace):
+        grace_x = x + offset
+        svg.text(grace_x, grace_y, number, GRACE_SIZE, kind="grace-note")
+        if accidental:
+            svg.text(grace_x - 12, grace_y - 2, "♯" if accidental == "#" else "♭",
+                     11, kind="grace-accidental")
+        for dot in range(abs(octave)):
+            dot_y = grace_y - 18 - 5 * dot if octave > 0 else grace_y + 11 + levels * 3 + 5 * dot
+            svg.dot(grace_x, dot_y, "grace-octave-dot")
+    for level in range(levels):
+        svg.line(x + offsets[0] - 5, grace_y + 4 + level * 3,
+                 x + offsets[-1] + 5, grace_y + 4 + level * 3, "grace-underline", stroke_width=1)
+    lower = max((max(0, -n[2]) for n in segment.grace), default=0)
+    start_x = x + (offsets[0] + offsets[-1]) / 2
+    start_y = grace_y + 4 + (levels - 1) * 3
+    if lower:
+        # 低八度点位于减时线下方，连接线下移以避开它们。
+        start_y = grace_y + 11 + levels * 3 + 5 * (lower - 1) + 4
+    end_x = x - (28 if any(n[1] for n in segment.chord) else 10)
+    end_y = y - 13
+    # 从最下层减时线的中点向下引出，转过四分之一圆后水平指向主音。
+    radius = min(end_x - start_x, end_y - start_y)
+    svg.parts.append(f'<path class="grace-slur" d="M {_number(start_x)} {_number(start_y)} '
+                     f'V {_number(end_y - radius)} '
+                     f'A {_number(radius)} {_number(radius)} 0 0 0 '
+                     f'{_number(start_x + radius)} {_number(end_y)} H {_number(end_x)}" '
+                     'fill="none" stroke="#202733" stroke-width="1" stroke-linecap="round"/>')
+    svg.parts.append('</g>')
 
 
 def _draw_system(svg, system, final=False):
@@ -66,7 +102,10 @@ def _draw_system(svg, system, final=False):
                         svg.tie(system.x_at(previous.last_symbol), x, voice.tie_y)
                 if segment.tie_to and segment.end == system.end:
                     svg.tie(system.x_at(segment.last_symbol), system.width - 2, voice.tie_y, "tie tie-out")
+                if segment.grace:
+                    _draw_grace(svg, segment, x, voice.baselines[0])
                 lines = underline_count(segment.duration)
+                shared_lines = shared_underline_count(previous, segment)
                 for row, (number, accidental, octave) in enumerate(segment.chord or ((0, "", 0),)):
                     y = voice.baselines[row]
                     svg.text(x, y, number, kind="note")
@@ -79,12 +118,21 @@ def _draw_system(svg, system, final=False):
                         svg.dot(x, dot_y, "octave-dot")
                     for level in range(lines):
                         svg.line(x - 8, y + 5 + level * 4, x + 8, y + 5 + level * 4, "underline")
+                    # 只连接相邻和弦共有的行，单独的减时线仍保留原长。
+                    if shared_lines and row < len(previous.chord):
+                        for level in range(shared_lines):
+                            beam_y = y + 5 + level * 4
+                            svg.line(system.x_at(previous.start) + 8, beam_y,
+                                     x - 8, beam_y, "underline beam")
                     for beat in range(1, int(segment.duration)):
                         next_x = system.x_at(segment.start + beat)
                         if segment.chord:
                             svg.line(next_x - 7, y - 8, next_x + 7, y - 8, "duration-line")
                         else:
                             svg.text(next_x, y, 0, kind="note")
+                for row, lyric in enumerate(segment.lyrics):
+                    if lyric:
+                        svg.text(x, voice.lyric_baselines[row], lyric, LYRIC_SIZE, kind="lyric")
                 svg.parts.append("</g>")
                 previous = segment
         svg.parts.append("</g>")

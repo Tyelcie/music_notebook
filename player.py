@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import time
 
-from note_notation import normalize_notes, normalize_sections, parse_note
+from note_notation import normalize_grace, normalize_notes, normalize_sections, parse_note
 
 PROJECT_DIR = Path(__file__).resolve().parent
 
@@ -84,6 +84,18 @@ def get_note(names, key="C", bpm=120, beats=1, octave=4):
     return midi_values, seconds
 
 
+def get_event_notes(item, key="C", bpm=120):
+    """展开一个事件的播放顺序，前倚音均分占时并从主音总时长中扣除。"""
+    notes, duration = get_note(item["note"], key=key, bpm=bpm, beats=item["beats"])
+    grace, occupied = normalize_grace(item)
+    if not grace:
+        return [(notes, duration)]
+    grace_seconds = 60.0 / bpm * float(occupied)
+    sequence = [([get_midi(note, key)], grace_seconds / len(grace)) for note in grace]
+    sequence.append((notes, duration - grace_seconds))
+    return sequence
+
+
 def _load_fluidsynth():
     """仅播放时加载 FluidSynth，优先使用项目内的 Windows 运行库。"""
     bin_dir = PROJECT_DIR / ".fluidsynth" / "bin"
@@ -134,20 +146,19 @@ def play_melody(melody, key = 'C', bpm = 60):
                 raise RuntimeError(f"声部“{name}”（通道 {channel}）的音色选择失败。")
             position = 0.0
             for item in section:
-                notes, duration = get_note(
-                    item['note'], key=key, bpm=bpm, beats=item['beats']
-                )
+                sequence = get_event_notes(item, key=key, bpm=bpm)
                 strength = item.get('strength', 100)
                 if not 0 <= strength <= 100:
                     raise ValueError("力度必须在 0～100 之间。")
                 velocity = round(127 * strength / 100)
-                end = position + duration
-                if velocity > 0:
-                    for note in set(notes):
-                        # 同一时刻先松键（0），再按键（1），保证重复音重新触发。
-                        events.append((position, 1, channel, note, velocity))
-                        events.append((end, 0, channel, note, 0))
-                position = end
+                for notes, duration in sequence:
+                    end = position + duration
+                    if velocity > 0:
+                        for note in set(notes):
+                            # 同一时刻先松键（0），再按键（1），保证重复音重新触发。
+                            events.append((position, 1, channel, note, velocity))
+                            events.append((end, 0, channel, note, 0))
+                    position = end
             total_duration = max(total_duration, position)
 
         # 按共同的起点计时，两个声部可以具有不同的节奏和总长度。
