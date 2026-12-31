@@ -6,3 +6,4 @@ __pycache__/
 *.SF2
 musics/*.html
 musics/*.svg
+tests/*
