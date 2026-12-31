@@ -16,8 +16,14 @@
 uv run main.py classroom
 ```
 
-程序读取 `musics/classroom.json`，生成 `musics/classroom.svg` 和 `musics/classroom.html`，然后播放乐谱。
+程序读取 `musics/classroom.json`，只生成同名 `.html` 文件，然后播放乐谱。打开 HTML 可阅谱、打印或另存为 PDF，不再输出独立 SVG。
 目前使用 C 调、60 BPM，音色库和输出设备沿用 `player.py` 中的设置。
+
+只生成乐谱、不播放时，添加 `--no-play`，无需配置 FluidSynth 运行库和音色库：
+
+```powershell
+uv run main.py classroom --no-play
+```
 
 可使用 `--title` 单独指定简谱标题，文件名保持不变；省略时以文件名为标题：
 
@@ -40,8 +46,8 @@ note_notation.py        播放和绘谱共用的数字简谱解析
 rendering/
     __init__.py         导出 draw_score
     layout.py           小节宽度计算、自动换行、A4 分页
-    svg.py              SVG 绘制、打印 HTML 输出
-musics/                 JSON 乐谱、SVG 总览和打印 HTML
+    svg.py              矢量谱页绘制、HTML 输出
+musics/                 JSON 乐谱、HTML 预览
 Stein Grand Piano.SF2   钢琴音色库
 ```
 
@@ -50,6 +56,9 @@ Stein Grand Piano.SF2   钢琴音色库
 ```python
 from player import get_midi, get_note, play_melody
 from rendering import draw_score
+
+# 返回生成的 HTML 路径。
+draw_score(sections, output="score.html")
 ```
 
 打印乐谱：
@@ -62,9 +71,15 @@ from rendering import draw_score
 每页重复标题和调号、速度信息，并显示页码。跨行、跨页的延音线分成两端绘制。
 较短声部以休止补到全曲结束，最后不足四拍的小节保留实际长度。
 
-SVG 是所有页面纵向拼接的矢量总览；需要多页打印时请使用 HTML。
+HTML 内嵌每页的 SVG 矢量图，保留放大清晰度和打印质量，无需单独的 SVG 文件。
 目前仍采用 4/4 拍，支持 0.125 拍的正整数倍和单附点，不支持三连音与复附点。
 特别密集的单小节会适当缩小；若缩放后字号低于可读范围，会明确报错。
+
+### 电子书阅读器阅谱
+
+在 HTML 顶部点击“打印 / 另存为 PDF”，在浏览器打印窗口中选择另存为 PDF，再把文件传到支持 PDF 的阅读器。PDF 保留乐谱的分页、歌词和连线位置，可使用阅读器的缩放功能阅谱。
+
+HTML 已内嵌矢量谱页，单独复制这个文件也能离线阅谱、打印，无需携带 JSON 或其他文件。
 
 ### 减时线分组
 
@@ -99,7 +114,7 @@ SVG 是所有页面纵向拼接的矢量总览；需要多页打印时请使用 
 
 各段歌词从上到下排列，居中绘制在对应音符下方。某段没有歌词时用 `""` 占位，例如 `"lyric": ["", "清"]`；没有歌词的音符可省略该字段或使用空列表。一个音符对应多个字时，将这些字写在同一个字符串中。
 
-绘谱会为歌词预留水平间距和行高，并自动调整换行、分页。音符拆分或跨小节延音时，歌词仅显示在起始音符下方。SVG 和打印 HTML 均包含歌词。
+绘谱会为歌词预留水平间距和行高，并自动调整换行、分页。音符拆分或跨小节延音时，歌词仅显示在起始音符下方。HTML、打印结果和另存的 PDF 均包含歌词。
 
 运行绘谱检查：
 

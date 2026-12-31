@@ -1,4 +1,4 @@
-"""生成分页简谱的 SVG 总览，以及可按 A4 打印的 HTML。"""
+"""生成内嵌矢量谱页的 HTML，支持打印及另存为 PDF。"""
 
 from html import escape
 from pathlib import Path
@@ -149,6 +149,7 @@ def _page_content(layout, page_index, key, bpm):
     for index, title in enumerate(layout.title_lines):
         svg.text(PAGE_WIDTH / 2, MARGIN + 24 + index * 32, title, 24, kind="score-title")
     svg.text(MARGIN, layout.body_top - 20, f"1 = {key}    4/4    每分钟 {bpm} 拍", 13, "start", "score-info")
+    # svg.text(MARGIN, layout.body_top - 40, "推荐乐器：卡林巴（21音）", 13, "start", "score-info")
     for system in layout.pages[page_index]:
         _draw_system(svg, system, final=system.end == layout.total)
     svg.text(PAGE_WIDTH / 2, PAGE_HEIGHT - MARGIN / 2,
@@ -170,13 +171,15 @@ def _print_html(pages, title):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(str(title))} — 简谱打印</title>
+<title>{escape(str(title))}</title>
 <style>
 @page {{ size: A4 portrait; margin: 0; }}
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; background: #e9edf1; font-family: "Microsoft YaHei", sans-serif; }}
 .toolbar {{ padding: 16px; text-align: center; color: #303945; }}
-.toolbar button {{ padding: 8px 20px; cursor: pointer; font: inherit; }}
+.toolbar button {{ display: inline-block; padding: 8px 20px; cursor: pointer;
+    font: inherit; color: inherit; background: #f5f5f5; border: 1px solid #767676;
+    border-radius: 3px; text-decoration: none; vertical-align: middle; }}
 .toolbar p {{ margin: 10px 0 0; font-size: 14px; }}
 .page {{ width: 210mm; height: 297mm; margin: 20px auto; background: white;
          box-shadow: 0 2px 14px #0002; break-inside: avoid; break-after: page; }}
@@ -200,23 +203,16 @@ body {{ margin: 0; background: #e9edf1; font-family: "Microsoft YaHei", sans-ser
 '''
 
 
-def draw_score(playbook, output="score.svg", key="C", bpm=60, title="简谱预览"):
-    """按 A4 宽度自动换行、分页，返回 SVG 总览路径，同时生成同名打印 HTML。
+def draw_score(playbook, output="score.html", key="C", bpm=60, title="简谱预览"):
+    """按 A4 宽度自动换行、分页，只生成并返回 HTML 文件。
 
     保持 4/4 拍；支持 0.125 拍的正整数倍、单附点、和弦、休止及跨行延音。
-    SVG 总览纵向展示所有页面；打印请打开同名 HTML，每张纸对应一个页面。
+    矢量谱页内嵌于 HTML，可离线阅谱，并通过浏览器打印或另存为 PDF。
     """
     output = Path(output)
-    if output.suffix.lower() != ".svg":
-        raise ValueError("绘谱输出文件必须使用 .svg 扩展名。")
+    if output.suffix.lower() != ".html":
+        raise ValueError("绘谱输出文件必须使用 .html 扩展名。")
     layout = layout_score(playbook, title)
     pages = [_page_content(layout, i, key, bpm) for i in range(len(layout.pages))]
-    # SVG 没有通用的多页打印语义，总览与打印文档共用相同的页面图元。
-    overview = [f'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="{297 * len(pages)}mm" '
-                f'viewBox="0 0 {_number(PAGE_WIDTH)} {_number(PAGE_HEIGHT * len(pages))}">']
-    for index, content in enumerate(pages):
-        overview.append(f'<g class="page" data-page="{index + 1}" transform="translate(0 {_number(index * PAGE_HEIGHT)})">{content}</g>')
-    overview.append("</svg>")
-    output.write_text("\n".join(overview), encoding="utf-8")
-    output.with_suffix(".html").write_text(_print_html(pages, title), encoding="utf-8")
+    output.write_text(_print_html(pages, title), encoding="utf-8")
     return output

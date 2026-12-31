@@ -20,11 +20,12 @@ class ChineseArgumentParser(argparse.ArgumentParser):
 
 def main(argv=None):
     parser = ChineseArgumentParser(
-        description="读取 JSON 乐谱，生成 SVG 总览、A4 分页打印 HTML 并播放。",
+        description="读取 JSON 乐谱，生成可打印或另存为 PDF 的 HTML，默认播放。",
         add_help=False,
     )
     parser.add_argument("name", metavar="乐谱名称", help="JSON 文件名，不含扩展名，例如 classroom")
     parser.add_argument("--title", metavar="音乐名", help="简谱标题，省略时使用文件名")
+    parser.add_argument("--no-play", action="store_true", help="只生成 HTML 乐谱，不播放")
     parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
     parser._positionals.title = "位置参数"
     parser._optionals.title = "选项"
@@ -41,19 +42,24 @@ def main(argv=None):
     except (OSError, UnicodeError):
         parser.exit(1, f"错误：无法读取乐谱文件，请检查权限及 UTF-8 编码：{music_path}\n")
 
-    # 解析参数和读取文件后再加载播放模块，查看帮助无需初始化音频依赖。
-    from player import play_melody
     from rendering import draw_score
 
-    output = music_path.with_suffix('.svg')
+    output = music_path.with_suffix('.html')
     draw_score(sections, output=output, key="C", bpm=60,
                title=args.title if args.title is not None else args.name)
     print(f"简谱已生成：{output}")
-    print(f"A4 打印预览：{output.with_suffix('.html')}")
+    if args.no_play:
+        return
+
+    # 仅在需要播放时加载播放模块。
+    from player import play_melody
+
+    print("正在播放", flush=True)
     try:
         play_melody(melody=sections, key='C')
     except RuntimeError as error:
         parser.exit(1, f"播放失败：{error}\n")
+    print("播放结束")
 
 
 if __name__ == "__main__":

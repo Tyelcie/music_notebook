@@ -1,8 +1,10 @@
 """音符转 MIDI、时长计算和多声部播放。"""
+from ctypes import CFUNCTYPE, c_char_p, c_int, c_void_p, cast
 import math
 from numbers import Real
 import os
 from pathlib import Path
+import re
 import time
 
 from note_notation import normalize_grace, normalize_notes, normalize_sections, parse_note
@@ -117,6 +119,43 @@ def _load_fluidsynth():
     return fluidsynth
 
 
+def _start_audio_driver(fluidsynth, fs):
+    """仅在启动期间过滤常见采样率的协商信息，不接管警告和错误。"""
+    log_type = CFUNCTYPE(None, c_int, c_char_p, c_void_p)
+    set_log = fluidsynth.cfunc(
+        "fluid_set_log_function", c_void_p,
+        ("level", c_int, 1), ("fun", c_void_p, 1), ("data", c_void_p, 1),
+    )
+    if set_log is None:
+        return fluidsynth.new_fluid_audio_driver(fs.settings, fs.synth)
+
+    messages = []
+    callback = log_type(lambda level, message, data: messages.append((level, message)))
+    # 本程序使用默认日志处理器，用户数据为空；回调在初始化结束前保持引用。
+    previous = set_log(3, cast(callback, c_void_p), None)
+    driver = None
+    try:
+        driver = fluidsynth.new_fluid_audio_driver(fs.settings, fs.synth)
+        return driver
+    finally:
+        set_log(3, previous, None)
+        if previous:
+            emit = log_type(previous)
+            index = 0
+            while index < len(messages):
+                level, message = messages[index]
+                # 只识别紧邻的两条信息；格式改变、匹配失败或启动失败时原样保留。
+                if (driver and message == b"wasapi: requested mode cannot be fully satisfied."
+                        and index + 1 < len(messages)):
+                    next_message = messages[index + 1][1] or b""
+                    if (next_message.startswith(b"wasapi: closest match:")
+                            and re.search(rb"\brate=(?:44100|48000)(?:\s|$)", next_message)):
+                        index += 2
+                        continue
+                emit(level, message, None)
+                index += 1
+
+
 def play_melody(melody, key = 'C', bpm = 60):
     """同时播放具名声部列表，例如 [{'旋律': [...]}, {'伴奏': [...]}]。"""
     sections = normalize_sections(melody)
@@ -127,7 +166,7 @@ def play_melody(melody, key = 'C', bpm = 60):
         fs.setting("audio.driver", "wasapi")
         fs.setting("audio.wasapi.device", "default")
         fs.setting("audio.sample-format", "float")
-        fs.audio_driver = fluidsynth.new_fluid_audio_driver(fs.settings, fs.synth)
+        fs.audio_driver = _start_audio_driver(fluidsynth, fs)
         if not fs.audio_driver:
             raise RuntimeError("无法启动默认音频输出，请检查 Windows 声音设置中的输出设备。")
         soundfont = PROJECT_DIR / "Stein Grand Piano.SF2"
