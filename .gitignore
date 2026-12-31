@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 .fluidsynth/
 *.SF2
+musics/*.html
+musics/*.svg
